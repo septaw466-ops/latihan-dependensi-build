@@ -30,6 +30,9 @@ jobs:
       - name: Install dependencies (reproducible)
         run: npm ci
 
+      - name: Syntax Check
+        run: node --check index.js
+
       - name: Lint
         run: npm run lint
 
