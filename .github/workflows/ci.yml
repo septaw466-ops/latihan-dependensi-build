@@ -1,0 +1,35 @@
+name: CI/CD Node.js & Docker
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build Docker image
+        run: docker build -t latihan-app:1.0 .
+
+      - name: Test Docker container
+        run: |
+          docker run -d --name app-test -p 3000:3000 latihan-app:1.0
+          sleep 3
+          docker exec app-test whoami
+          curl -f http://localhost:3000
+          docker stop app-test && docker rm app-test
